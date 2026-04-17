@@ -1,0 +1,19 @@
+{
+  "name": "codegraph",
+  "version": "1.0.0",
+  "description": "Local knowledge graph for Claude Code - zero network, zero dependencies",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "codegraph": "src/server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node --experimental-sqlite src/server.js",
+    "build": "node --experimental-sqlite src/cli.js build",
+    "status": "node --experimental-sqlite src/cli.js status"
+  },
+  "dependencies": {}
+}

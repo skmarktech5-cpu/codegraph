@@ -1,0 +1,46 @@
+name: Smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Verify zero runtime dependencies
+        shell: bash
+        run: |
+          if [ -d node_modules ]; then
+            echo "node_modules present; codegraph must have zero runtime deps"; exit 1
+          fi
+          node -e "const p=require('./package.json'); if (p.dependencies && Object.keys(p.dependencies).length) { console.error('dependencies must be empty'); process.exit(1); }"
+
+      - name: Verify no network / exec usage
+        shell: bash
+        run: |
+          if grep -RIEn "require\\(['\"](http|https|net|dgram|tls)['\"]\\)|from ['\"]node:(http|https|net|dgram|tls)['\"]|child_process|\\beval\\(|new Function\\(" src/; then
+            echo "forbidden import/API found"; exit 1
+          fi
+
+      - name: Self-index smoke test
+        shell: bash
+        run: |
+          node src/cli.js build .
+          node src/cli.js status .
